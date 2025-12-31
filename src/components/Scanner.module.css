@@ -1,0 +1,180 @@
+.scannerWrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin-top: -20px;
+    /* Pull scanner up slightly */
+}
+
+.scannerContainer {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    aspect-ratio: 1 / 1;
+    max-height: 50vh;
+    /* Don't take up too much vertical space on mobile */
+    overflow: hidden;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.videoElement {
+    width: 100%;
+    height: 100%;
+}
+
+.videoElement video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+    border-radius: 20px;
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 50px solid rgba(0, 0, 0, 0.5);
+    /* Semi-transparent border */
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.scanRegion {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border: 2px solid var(--primary);
+    box-shadow: 0 0 20px var(--primary);
+    animation: pulse 2s infinite;
+}
+
+.scanLine {
+    width: 100%;
+    height: 2px;
+    background: var(--success);
+    position: absolute;
+    top: 0;
+    animation: scan 2s linear infinite;
+    box-shadow: 0 0 10px var(--success);
+}
+
+.cameraToggle {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(5px);
+    color: white;
+    font-size: 1.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    z-index: 50;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.cameraToggle:hover {
+    background: rgba(255, 255, 255, 0.4);
+    transform: rotate(180deg);
+}
+
+.bottomControls {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.uploadButton {
+    padding: 12px 24px;
+    border-radius: 50px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    font-size: 1rem;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s;
+}
+
+.uploadButton:hover {
+    background: var(--border);
+}
+
+.noCameraFallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    color: white;
+    text-align: center;
+    padding: 2rem;
+    z-index: 20;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #111, #222);
+}
+
+.fallbackIcon {
+    font-size: 4rem;
+    opacity: 0.5;
+}
+
+.fallbackText {
+    color: #aaa;
+    font-size: 1.1rem;
+    max-width: 80%;
+}
+
+@keyframes scan {
+    0% {
+        top: 0;
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 1;
+    }
+
+    90% {
+        opacity: 1;
+    }
+
+    100% {
+        top: 100%;
+        opacity: 0;
+    }
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 20px var(--primary);
+    }
+
+    50% {
+        box-shadow: 0 0 40px var(--primary);
+    }
+
+    100% {
+        box-shadow: 0 0 20px var(--primary);
+    }
+}
