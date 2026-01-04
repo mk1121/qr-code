@@ -6,7 +6,10 @@ export async function POST(request) {
         const { barcode } = await request.json();
 
         if (!barcode) {
-            return NextResponse.json({ success: false, message: 'Barcode is required' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, message: 'Barcode is required' },
+                { status: 400 }
+            );
         }
 
         const result = await verifyBarcode(barcode);
@@ -18,6 +21,9 @@ export async function POST(request) {
         }
     } catch (error) {
         console.error('API Error:', error);
-        return NextResponse.json({ success: false, message: 'Internal Server Error' }, { status: 500 });
+        return NextResponse.json(
+            { success: false, message: 'Internal Server Error' },
+            { status: 500 }
+        );
     }
 }

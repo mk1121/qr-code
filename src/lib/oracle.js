@@ -25,7 +25,7 @@ export async function verifyBarcode(barcode) {
             [barcode],
             {
                 outFormat: oracledb.OUT_FORMAT_OBJECT,
-                fetchInfo: { "PRODUCT_IMAGE": { type: oracledb.BUFFER } } // Automatically fetch BLOB as Buffer
+                fetchInfo: { PRODUCT_IMAGE: { type: oracledb.BUFFER } }, // Automatically fetch BLOB as Buffer
             }
         );
 
@@ -46,8 +46,8 @@ export async function verifyBarcode(barcode) {
                     name: product.PRODUCT_NAME,
                     status: product.STATUS,
                     image: imageBase64,
-                    distributedBy: product.DISTRIBUTED_BY
-                }
+                    distributedBy: product.DISTRIBUTED_BY,
+                },
             };
         } else {
             return { success: false, message: 'Product not found' };

@@ -26,9 +26,8 @@ app.prepare().then(() => {
             res.statusCode = 500;
             res.end('internal server error');
         }
-    })
-        .listen(port, hostname, (err) => {
-            if (err) throw err;
-            console.log(`> Ready on https://${hostname}:${port}`);
-        });
+    }).listen(port, hostname, (err) => {
+        if (err) throw err;
+        console.log(`> Ready on https://${hostname}:${port}`);
+    });
 });

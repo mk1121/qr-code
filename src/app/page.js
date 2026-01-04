@@ -1,20 +1,19 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Scanner from '@/components/Scanner';
 import styles from './page.module.css';
 
 export default function Home() {
-    const [scanResult, setScanResult] = useState(null);
     const [isScanning, setIsScanning] = useState(false);
-    const [loading, setLoading] = useState(false);
     const [theme, setTheme] = useState('dark');
+    const router = useRouter();
 
     // Initialize theme
     useEffect(() => {
-        // Check system preference or local storage if implemented later
-        const savedTheme = 'dark'; // Default premium dark
-        setTheme(savedTheme);
+        const savedTheme = 'dark';
+        // theme is already 'dark' by default state, just update DOM
         document.documentElement.setAttribute('data-theme', savedTheme);
     }, []);
 
@@ -24,29 +23,25 @@ export default function Home() {
         document.documentElement.setAttribute('data-theme', newTheme);
     };
 
-    const handleScan = async (barcode) => {
-        if (loading || scanResult) return;
-        setLoading(true);
-        setIsScanning(false); // Stop scanning immediately
+    const handleScan = (barcode) => {
+        if (!barcode) return;
 
+        // Handle if the scanned content is a full URL with ?code=...
         try {
-            const response = await fetch('/api/verify', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ barcode }),
-            });
-            const data = await response.json();
-            setScanResult(data);
-        } catch (error) {
-            setScanResult({ success: false, message: 'Network error occurred' });
-        } finally {
-            setLoading(false);
+            if (barcode.startsWith('http')) {
+                const urlObj = new URL(barcode);
+                const codeParam = urlObj.searchParams.get('code');
+                if (codeParam) {
+                    router.push(`/result?code=${encodeURIComponent(codeParam)}`);
+                    return;
+                }
+            }
+        } catch (e) {
+            // Not a valid URL, proceed as raw text
         }
-    };
 
-    const resetScan = () => {
-        setScanResult(null);
-        setIsScanning(true);
+        // Redirect to Result page with raw barcode
+        router.push(`/result?code=${encodeURIComponent(barcode)}`);
     };
 
     return (
@@ -62,53 +57,13 @@ export default function Home() {
                 <p className={styles.description}>Scan a product barcode to verify authenticity</p>
 
                 <div className={styles.scannerWrapper}>
-                    {!isScanning && !scanResult && !loading && (
+                    {!isScanning && (
                         <button onClick={() => setIsScanning(true)} className={styles.startButton}>
                             Start Scanner
                         </button>
                     )}
 
-                    {isScanning && (
-                        <Scanner onScan={handleScan} onError={(e) => console.warn(e)} />
-                    )}
-
-                    {loading && (
-                        <div className={styles.loading}>
-                            <div className={styles.spinner}></div>
-                            <p>Verifying...</p>
-                        </div>
-                    )}
-
-                    {scanResult && (
-                        <div className={`${styles.result} ${scanResult.success ? styles.success : styles.error}`}>
-                            <div className={styles.resultIcon}>
-                                {scanResult.success ? '✓' : '✕'}
-                            </div>
-                            <h2>{scanResult.success ? 'Verified Product' : 'Verification Failed'}</h2>
-                            {scanResult.success && (
-                                <div className={styles.productDetails}>
-                                    {scanResult.product.image && (
-                                        <img
-                                            src={scanResult.product.image}
-                                            alt="Product"
-                                            className={styles.productImage}
-                                        />
-                                    )}
-                                    <p><strong>Product:</strong> {scanResult.product.name}</p>
-                                    <p><strong>Status:</strong> {scanResult.product.status}</p>
-                                    {scanResult.product.distributedBy && (
-                                        <p><strong>Distributor:</strong> {scanResult.product.distributedBy}</p>
-                                    )}
-                                </div>
-                            )}
-                            {!scanResult.success && (
-                                <p className={styles.errorMessage}>{scanResult.message}</p>
-                            )}
-                            <button onClick={resetScan} className={styles.resetButton}>
-                                Scan Another
-                            </button>
-                        </div>
-                    )}
+                    {isScanning && <Scanner onScan={handleScan} onError={(e) => console.warn(e)} />}
                 </div>
             </div>
         </main>

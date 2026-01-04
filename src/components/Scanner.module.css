@@ -85,7 +85,9 @@
     align-items: center;
     cursor: pointer;
     z-index: 50;
-    transition: transform 0.2s, background 0.2s;
+    transition:
+        transform 0.2s,
+        background 0.2s;
 }
 
 .cameraToggle:hover {

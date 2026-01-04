@@ -3,6 +3,7 @@
 A Next.js application for verifying product authenticity using QR/Barcode scanning and Oracle Database.
 
 ## Features
+
 - **Live Camera Scanner**: Scans 1D and 2D barcodes using the device camera.
 - **Image Upload Fallback**: Allows scanning from uploaded images if camera access is unavailable.
 - **Oracle Database Integration**: Verifies scanned barcodes against a backend Oracle DB.
@@ -11,6 +12,7 @@ A Next.js application for verifying product authenticity using QR/Barcode scanni
 - **Theme Support**: Dark (Premium) and Light mode toggle.
 
 ## Prerequisites
+
 - **Node.js** & **Bun** (Package Manager)
 - **Oracle Database** (19c or newer recommended)
 - **Oracle Instant Client** libraries (if not using Thin mode, though `node-oracledb` 6+ supports Thin mode by default).
@@ -18,11 +20,13 @@ A Next.js application for verifying product authenticity using QR/Barcode scanni
 ## Setup Instructions
 
 ### 1. Install Dependencies
+
 ```bash
 bun install
 ```
 
 ### 2. Database Setup
+
 Ensure you have an Oracle Database running.
 Run the provided SQL script to create the necessary table and dummy data:
 
@@ -43,6 +47,7 @@ CREATE TABLE products (
 ```
 
 ### 3. Environment Variables
+
 Create a `.env.local` file in the root directory:
 
 ```env
@@ -54,36 +59,45 @@ DB_CONNECTION_STRING=localhost:1521/XEPDB1
 ## Running the Application
 
 ### Development (HTTPS)
+
 To run locally with HTTPS (required for mobile camera access):
+
 ```bash
 bun run dev
 ```
+
 > This uses `next dev --experimental-https` which generates local certificates.
 
 ### Production Build
+
 To build and run the optimized production server (secured with custom server.js):
 
 1. **Build**:
-   ```bash
-   bun run build
-   ```
+
+    ```bash
+    bun run build
+    ```
 
 2. **Start Server**:
-   ```bash
-   bun run start:prod
-   ```
-   Runs on `https://0.0.0.0:3003`.
+    ```bash
+    bun run start:prod
+    ```
+    Runs on `https://0.0.0.0:3003`.
 
 ## Testing
+
 Run unit tests using Bun's test runner:
+
 ```bash
 bun test
 ```
 
 ## Linting & Formatting
+
 - **Lint**: `bun run lint`
 - **Format**: `bun run format`
 
 ## Troubleshooting
+
 - **Camera not working**: Ensure you are accessing via `https://` or `localhost`. Browsers block camera access on insecure `http://` origins (except localhost).
 - **Database Connection**: Verify your `.env.local` credentials and that the Oracle Database is reachable.

@@ -30,9 +30,11 @@ export default function Scanner({ onScan, onError }) {
                         await scannerRef.current.stop();
                     }
                     // Try to clear, but don't block if it fails
-                    try { await scannerRef.current.clear(); } catch (e) { }
+                    try {
+                        await scannerRef.current.clear();
+                    } catch (e) {}
                 } catch (e) {
-                    console.error("Error stopping/clearing previous instance", e);
+                    console.error('Error stopping/clearing previous instance', e);
                 }
             }
 
@@ -48,7 +50,7 @@ export default function Scanner({ onScan, onError }) {
                     (decodedText) => {
                         if (isMounted) onScan(decodedText);
                     },
-                    () => { } // Ignore frame errors
+                    () => {} // Ignore frame errors
                 );
                 if (isMounted) {
                     setIsScanning(true);
@@ -56,9 +58,9 @@ export default function Scanner({ onScan, onError }) {
                 }
             } catch (err) {
                 if (isMounted) {
-                    console.error("Failed to start scanner", err);
+                    console.error('Failed to start scanner', err);
                     // Only show error if we really can't scan
-                    setErrorMsg("Could not start camera. Try legacy mode or upload.");
+                    setErrorMsg('Could not start camera. Try legacy mode or upload.');
                     setIsScanning(false);
                 }
             }
@@ -74,7 +76,7 @@ export default function Scanner({ onScan, onError }) {
             clearTimeout(timer);
             // Cleanup: Attempt to stop, but don't wait/block
             if (scannerRef.current && scannerRef.current.isScanning) {
-                scannerRef.current.stop().catch(() => { });
+                scannerRef.current.stop().catch(() => {});
             }
         };
     }, [activeCameraId, onScan]);
@@ -83,32 +85,40 @@ export default function Scanner({ onScan, onError }) {
     useEffect(() => {
         let isMounted = true;
 
-        Html5Qrcode.getCameras().then(devices => {
-            if (isMounted) {
-                if (devices && devices.length) {
-                    setCameras(devices);
-                    // Try to find a back camera
-                    const backCamera = devices.find(d => d.label.toLowerCase().includes('back') || d.label.toLowerCase().includes('environment'));
-                    if (backCamera) {
-                        setActiveCameraId(backCamera.id);
-                    } else if (devices.length > 0) {
-                        // Fallback to the last camera (often back on Android) if no label match
-                        setActiveCameraId(devices[devices.length - 1].id);
+        Html5Qrcode.getCameras()
+            .then((devices) => {
+                if (isMounted) {
+                    if (devices && devices.length) {
+                        setCameras(devices);
+                        // Try to find a back camera
+                        const backCamera = devices.find(
+                            (d) =>
+                                d.label.toLowerCase().includes('back') ||
+                                d.label.toLowerCase().includes('environment')
+                        );
+                        if (backCamera) {
+                            setActiveCameraId(backCamera.id);
+                        } else if (devices.length > 0) {
+                            // Fallback to the last camera (often back on Android) if no label match
+                            setActiveCameraId(devices[devices.length - 1].id);
+                        }
+                    } else {
+                        setErrorMsg('No cameras found. Please upload a QR code image.');
                     }
-                } else {
-                    setErrorMsg("No cameras found. Please upload a QR code image.");
                 }
-            }
-        }).catch(err => {
-            if (isMounted) {
-                console.error("Error enumerating cameras", err);
-                // Even if enumeration fails, we might try to start with default config
-                // But for now, just show the fallback
-                setErrorMsg("Camera access denied or unreadable.");
-            }
-        });
+            })
+            .catch((err) => {
+                if (isMounted) {
+                    console.error('Error enumerating cameras', err);
+                    // Even if enumeration fails, we might try to start with default config
+                    // But for now, just show the fallback
+                    setErrorMsg('Camera access denied or unreadable.');
+                }
+            });
 
-        return () => { isMounted = false; };
+        return () => {
+            isMounted = false;
+        };
     }, []);
 
     // Handle Tab Visibility (Auto stop/start)
@@ -116,22 +126,25 @@ export default function Scanner({ onScan, onError }) {
         const handleVisibilityChange = async () => {
             if (document.hidden) {
                 if (scannerRef.current && scannerRef.current.isScanning) {
-                    console.log("Tab hidden: Stopping scanner");
-                    // We don't set isProcessingRef here to avoid deadlocks if it fails, 
+                    console.log('Tab hidden: Stopping scanner');
+                    // We don't set isProcessingRef here to avoid deadlocks if it fails,
                     // just a fire-and-forget stop attempt
-                    scannerRef.current.stop().then(() => setIsScanning(false)).catch(console.warn);
+                    scannerRef.current
+                        .stop()
+                        .then(() => setIsScanning(false))
+                        .catch(console.warn);
                 }
             }
         };
 
-        document.addEventListener("visibilitychange", handleVisibilityChange);
-        return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
     }, [isScanning]);
 
     const toggleCamera = () => {
         if (!cameras || cameras.length < 2) return;
 
-        const currentIndex = cameras.findIndex(c => c.id === activeCameraId);
+        const currentIndex = cameras.findIndex((c) => c.id === activeCameraId);
         const nextIndex = (currentIndex + 1) % cameras.length;
         setActiveCameraId(cameras[nextIndex].id);
     };
@@ -141,12 +154,13 @@ export default function Scanner({ onScan, onError }) {
         if (!file) return;
 
         const html5QrCode = new Html5Qrcode(regionRef.current.id);
-        html5QrCode.scanFileV2(file, true)
-            .then(decodedText => {
+        html5QrCode
+            .scanFileV2(file, true)
+            .then((decodedText) => {
                 onScan(decodedText);
             })
-            .catch(err => {
-                setErrorMsg("Could not scan QR code from image.");
+            .catch((err) => {
+                setErrorMsg('Could not scan QR code from image.');
                 console.error(err);
             });
     };
@@ -166,7 +180,11 @@ export default function Scanner({ onScan, onError }) {
 
                 {/* Floating Camera Toggle Icon */}
                 {cameras.length > 1 && (
-                    <button className={styles.cameraToggle} onClick={toggleCamera} title="Switch Camera">
+                    <button
+                        className={styles.cameraToggle}
+                        onClick={toggleCamera}
+                        title="Switch Camera"
+                    >
                         🔄
                     </button>
                 )}
@@ -175,16 +193,17 @@ export default function Scanner({ onScan, onError }) {
                 {!activeCameraId && !isScanning && (
                     <div className={styles.noCameraFallback}>
                         <div className={styles.fallbackIcon}>📷</div>
-                        <p className={styles.fallbackText}>
-                            {errorMsg || "No camera detected."}
-                        </p>
+                        <p className={styles.fallbackText}>{errorMsg || 'No camera detected.'}</p>
                     </div>
                 )}
             </div>
 
             {/* Upload Button Below Scanner - Always visible/accessible */}
             <div className={styles.bottomControls}>
-                <button className={styles.uploadButton} onClick={() => fileInputRef.current.click()}>
+                <button
+                    className={styles.uploadButton}
+                    onClick={() => fileInputRef.current.click()}
+                >
                     📁 Upload QR Image
                 </button>
             </div>
